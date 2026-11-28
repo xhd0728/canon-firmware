@@ -203,7 +203,7 @@ static void focus_screen(int cx, int cy)
 static int counter(int x, int ty, int base, const struct fos_hud *h, int lit)
 {
     if (h->finished)
-        return seg_text(x, ty, h->blink ? "End" : "   ", 1);
+        return seg_text(x, ty, h->blink ? "拍完" : "   ", 1);
     char n[8];
     snprintf(n, sizeof(n), "%d", h->frame);
     int w = seg_text(x, ty, n, lit);
@@ -338,7 +338,7 @@ static void hud_classic(const struct fos_hud *h, const struct fos_hud_palette *p
     int base = ty + DIG_H;
 
     /* wind reminder: blinks whether or not the meter is on */
-    text_led(&fos_font_mdb, 20, base - 3, "WIND", h->need_wind && h->blink, 24);
+    text_led(&fos_font_mdb, 20, base - 3, "过片", h->need_wind && h->blink, 24);
 
     /* shutter speed: 1/125 shows as 125, slow speeds keep their seconds mark */
     seg_text(132, ty, h->shutter, h->lit);
@@ -380,7 +380,7 @@ static void hud_minimal(const struct fos_hud *h, const struct fos_hud_palette *p
     char label[8];
     if (h->batt >= 0) batt_icon(x0 + 12, by + 15, h->batt);
     if (h->need_wind)
-        text_led(&fos_font_mdb, x0 + 46, base - 3, "WIND", h->blink, 16);
+        text_led(&fos_font_mdb, x0 + 46, base - 3, "过片", h->blink, 16);
     else
         meter_line(x0 + 46, x0 + 106, by + 24, h);
     text_gray(&fos_font_xs, x0 + 122, base - 4, "f", h->lit ? 70 : 30, 0);
@@ -427,7 +427,7 @@ static void hud_range(const struct fos_hud *h, const struct fos_hud_palette *p)
     int cw = counter(488, ty, base, h, 1);
     /* the film, or the wind reminder in its place */
     if (h->need_wind)
-        text_led(&fos_font_mdb, W - 86, base - 3, "WIND", h->blink, 16);
+        text_led(&fos_font_mdb, W - 86, base - 3, "过片", h->blink, 16);
     else if (h->film)
     {
         int w = fos_text_w(&fos_font_xs, h->film, 32);
@@ -459,7 +459,7 @@ static void hud_clean(const struct fos_hud *h, const struct fos_hud_palette *p)
     int ty = by + (MIN_H - DIG_H) / 2 + 1, base = ty + DIG_H;
     if (h->batt >= 0) batt_icon(x0 + 12, by + 15, h->batt);
     if (h->need_wind && !h->flash)
-        text_led(&fos_font_mdb, x0 + 60, base - 3, "WIND", h->blink, 24);
+        text_led(&fos_font_mdb, x0 + 60, base - 3, "过片", h->blink, 24);
     else
         counter(x0 + 60, ty, base, h, 1);
 }
@@ -512,7 +512,7 @@ void fos_hud_plate_rows(uint8_t *buf, int pitch, int y0, int rows, const struct 
     fill(0, 0, W, H, p->black);
 
     /* the maker's plate: name, and the film loaded */
-    int nx = 28 + text_gray(&fos_font_sm, 28, 40, "M" "\x80" "FILM", 46, 40);
+    int nx = 28 + text_gray(&fos_font_sm, 28, 40, "M" "\x80" "胶卷", 46, 40);
     if (h->batt >= 0)
     {
         batt_icon(nx + 20, 29, h->batt);
@@ -536,7 +536,7 @@ void fos_hud_plate_rows(uint8_t *buf, int pitch, int y0, int rows, const struct 
     fill(28, 92, W - 56, 1, p->gray[18]);
 
     /* three windows: shutter, aperture, frames */
-    static const char *const names[3] = { "SHUTTER", "APERTURE", "FRAME" };
+    static const char *const names[3] = { "快门", "光圈", "张数" };
     const int col[3] = { 28, 268, 488 };
     for (int i = 0; i < 3; i++)
         text_gray(&fos_font_xs, col[i], 132, names[i], 40, 48);
@@ -548,7 +548,7 @@ void fos_hud_plate_rows(uint8_t *buf, int pitch, int y0, int rows, const struct 
     text_gray(&fos_font_md, col[1], ty + 62, "f", h->lit ? 70 : 30, 0);
     (void) w;
     if (h->finished)
-        seg_text(col[2], ty, h->blink ? "End" : "   ", 1);
+        seg_text(col[2], ty, h->blink ? "拍完" : "   ", 1);
     else
     {
         snprintf(b, sizeof(b), "%d", h->frame);
@@ -572,8 +572,8 @@ void fos_hud_plate_rows(uint8_t *buf, int pitch, int y0, int rows, const struct 
             text_gray(&fos_font_xs, x - tw / 2, my + 30, b, 40, 0);
         }
     }
-    text_gray(&fos_font_xs, mx0 - 70, my + 5, "UNDER", 30, 24);
-    text_gray(&fos_font_xs, mx1 + 16, my + 5, "OVER", 30, 24);
+    text_gray(&fos_font_xs, mx0 - 70, my + 5, "欠曝", 30, 24);
+    text_gray(&fos_font_xs, mx1 + 16, my + 5, "过曝", 30, 24);
     if (h->lit && h->meter)
     {
         int thirds = h->want - h->fstop;            /* + : brighter than the aperture set wants (over) */
@@ -593,7 +593,7 @@ void fos_hud_plate_rows(uint8_t *buf, int pitch, int y0, int rows, const struct 
     for (int i = 0; i < n; i++)
         fill(fx + i * fw, 364, fw - 3 > 1 ? fw - 3 : 1, 10, i < done ? p->gray[60] : i == done ? p->red : p->gray[14]);
     if (h->need_wind)
-        text_led(&fos_font_mdb, 28, 420, "WIND ON", h->blink, 24);
+        text_led(&fos_font_mdb, 28, 420, "请过片", h->blink, 24);
 
     /* the way back to the film OS */
     const char *hint = FOS_KEY_TRASH "  Home     PLAY  Prints";

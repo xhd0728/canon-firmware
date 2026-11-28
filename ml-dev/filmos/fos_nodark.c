@@ -16,12 +16,12 @@ static void nd_bake()
 {
     ui_bg_plain();
     ui_to_bg(1);
-    ui_status_bar("DARKROOM");
-    fos_text(cv, &fos_font_lg, ND_X, 82, "Darkroom", C_TEXT, OPAQUE, 0);
-    fos_text(cv, &fos_font_sm, ND_X, 120, "This camera's M" T_DOT "FILM has no darkroom of its own,", C_TEXT2, OPAQUE, 0);
-    fos_text(cv, &fos_font_sm, ND_X, 144, "to leave the camera the memory it needs.", C_TEXT2, OPAQUE, 0);
-    fos_text(cv, &fos_font_sm, ND_X, 184, "Your rolls are on the card, every frame in RAW:", C_TEXT3, OPAQUE, 0);
-    fos_text(cv, &fos_font_sm, ND_X, 208, "develop them with Darkrooms on a computer.", C_ACCENT2, OPAQUE, 0);
+    ui_status_bar("暗房");
+    fos_text(cv, &fos_font_lg, ND_X, 82, "暗房", C_TEXT, OPAQUE, 0);
+    fos_text(cv, &fos_font_sm, ND_X, 120, "此机型省去机内暗房，", C_TEXT2, OPAQUE, 0);
+    fos_text(cv, &fos_font_sm, ND_X, 144, "以保留相机运行所需的内存。", C_TEXT2, OPAQUE, 0);
+    fos_text(cv, &fos_font_sm, ND_X, 184, "胶卷的 RAW 文件保存在卡上。", C_TEXT3, OPAQUE, 0);
+    fos_text(cv, &fos_font_sm, ND_X, 208, "请用电脑端 Darkrooms 进行冲洗。", C_ACCENT2, OPAQUE, 0);
     ui_to_bg(0);
 }
 
@@ -31,7 +31,7 @@ static void nd_draw()
     ui_clobbered = 0;
     ui_bg_restore(0, 0, FOS_W, FOS_H);
     ui_damage_all();
-    static const struct hint h[] = { { "MENU", "Back" } };
+    static const struct hint h[] = { { "MENU", "返回" } };
     ui_hints(h, 1);
 }
 

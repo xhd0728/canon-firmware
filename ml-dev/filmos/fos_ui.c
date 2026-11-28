@@ -243,7 +243,7 @@ void ui_status_bar(const char *title)
         if (left > 0)
             snprintf(buf, sizeof(buf), "%s  %d/%d", fos_films[ui_roll.film].name, ui_roll.shot, ui_roll.exposures);
         else
-            snprintf(buf, sizeof(buf), "%s  END OF ROLL", fos_films[ui_roll.film].name);
+            snprintf(buf, sizeof(buf), "%s  已拍完", fos_films[ui_roll.film].name);
         int w = fos_text_w(&fos_font_xs, buf, 16);
         fos_rrect(cv, rx - w - 24, 9, w + 24, 20, 10, C_PANEL, OPAQUE);
         fos_disc(cv, (rx - w - 14) * 256, 19 * 256, 3 * 256, left > 0 ? C_ACCENT : C_RED, OPAQUE);
@@ -544,7 +544,7 @@ static void boot_draw(int t)
     int a = (int) (ease_out(tk) * 256);
     int track = (int) (160 - 96 * ease_out(tk));
     fos_text_c(cv, &fos_font_lg, 360, 290, FOS_NAME, C_TEXT, a, track);
-    fos_text_c(cv, &fos_font_xs, 360, 318, "35 MM FILM SYSTEM", C_TEXT3, (int) (ease_out(clampf((t - 750) / 600.0f, 0, 1)) * 256), 48);
+    fos_text_c(cv, &fos_font_xs, 360, 318, "35 毫米胶片系统", C_TEXT3, (int) (ease_out(clampf((t - 750) / 600.0f, 0, 1)) * 256), 48);
     ui_damage_all();
 }
 

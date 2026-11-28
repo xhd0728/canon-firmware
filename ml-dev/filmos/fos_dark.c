@@ -89,9 +89,9 @@ static int cur_size()
 static void format_eta(char *buf, int size, int frames, int per_ms, int extra_ms)
 {
     int s = (int) (((int64_t) frames * per_ms + extra_ms) / 1000);
-    if (s < 60) snprintf(buf, size, "under a minute");
-    else if (s < 90 * 60) snprintf(buf, size, "about %d min", (s + 30) / 60);
-    else snprintf(buf, size, "about %d h %02d min", s / 3600, (s % 3600 + 30) / 60);
+    if (s < 60) snprintf(buf, size, "不到 1 分钟");
+    else if (s < 90 * 60) snprintf(buf, size, "约 %d 分钟", (s + 30) / 60);
+    else snprintf(buf, size, "约 %d 小时 %02d 分钟", s / 3600, (s % 3600 + 30) / 60);
 }
 
 static const char *short_date(const char *when)
@@ -148,24 +148,24 @@ static void dark_bake()
 {
     ui_bg_plain();
     ui_to_bg(1);
-    ui_status_bar("DARKROOM");
-    fos_text(cv, &fos_font_lg, DK_X, 82, "Darkroom", C_TEXT, OPAQUE, 0);
-    char b[96], eta[32];
+    ui_status_bar("暗房");
+    fos_text(cv, &fos_font_lg, DK_X, 82, "暗房", C_TEXT, OPAQUE, 0);
+    char b[96], eta[48];
     int frames, waiting = count_waiting(&frames);
     if (!nrolls)
-        snprintf(b, sizeof(b), ui_realistic() ? "No rolls yet " T_MDASH " finish one, rewind it, and it waits here."
-                                              : "No rolls yet " T_MDASH " finish one, and it waits here.");
+        snprintf(b, sizeof(b), ui_realistic() ? "暂无胶卷，回卷后在这里冲洗。"
+                                              : "暂无胶卷，拍完后在这里冲洗。");
     else if (waiting)
     {
         format_eta(eta, sizeof(eta), frames, ms_per_frame[cur_size()], 0);
-        snprintf(b, sizeof(b), "%d roll%s to develop " T_DOT " %d frames " T_DOT " %s", waiting, waiting > 1 ? "s" : "", frames, eta);
+        snprintf(b, sizeof(b), "待冲洗 %d 卷 " T_DOT " %d 张 " T_DOT " %s", waiting, frames, eta);
     }
     else
-        snprintf(b, sizeof(b), "Everything is developed " T_DOT " %d roll%s of prints", nrolls, nrolls > 1 ? "s" : "");
+        snprintf(b, sizeof(b), "已全部冲洗 " T_DOT " 共 %d 卷", nrolls);
     int w = fos_text(cv, &fos_font_sm, DK_X, 106, b, C_TEXT3, OPAQUE, 0);
     /* the camera takes its time; a computer doesn't */
     if (waiting && w + 260 < DK_W)
-        fos_text_r(cv, &fos_font_sm, DK_X + DK_W, 106, "Faster: Darkrooms on a computer", C_ACCENT2, OPAQUE, 0);
+        fos_text_r(cv, &fos_font_sm, DK_X + DK_W, 106, "用电脑端 Darkrooms 冲洗更快", C_ACCENT2, OPAQUE, 0);
     ui_to_bg(0);
 }
 
@@ -174,16 +174,16 @@ static void dark_hints()
     const struct fos_lab_roll *r = nrolls ? &rolls[dk_sel] : 0;
     int nm = count_marked();
     char dev[32];
-    if (nm) snprintf(dev, sizeof(dev), "Develop %d", nm);
-    else snprintf(dev, sizeof(dev), "Develop all");
+    if (nm) snprintf(dev, sizeof(dev), "冲洗 %d 卷", nm);
+    else snprintf(dev, sizeof(dev), "冲洗全部");
     struct hint h[5];
     int n = 0;
-    if (r && is_waiting(r)) h[n++] = (struct hint) { "SET", marked[dk_sel] ? "Unmark" : "Mark" };
-    else if (r && has_prints(r)) h[n++] = (struct hint) { "SET", "Prints" };
+    if (r && is_waiting(r)) h[n++] = (struct hint) { "SET", marked[dk_sel] ? "取消选择" : "选中" };
+    else if (r && has_prints(r)) h[n++] = (struct hint) { "SET", "成片" };
     if (count_waiting(0)) h[n++] = (struct hint) { FOS_KEY_INFO, dev };
-    if (r && !r->in_camera) h[n++] = (struct hint) { "<", "Delete" };
-    h[n++] = (struct hint) { "PLAY", "Prints" };
-    h[n++] = (struct hint) { "MENU", "Back" };
+    if (r && !r->in_camera) h[n++] = (struct hint) { "<", "删除" };
+    h[n++] = (struct hint) { "PLAY", "成片" };
+    h[n++] = (struct hint) { "MENU", "返回" };
     ui_bg_restore(0, HINTS_Y, FOS_W, FOS_H - HINTS_Y);
     ui_hints(h, n);
     dk_hints_for = dk_sel * 2 + marked[dk_sel];
@@ -258,7 +258,7 @@ void dark_key(int k)
         {
             dk_doing = dk_ask;
             dk_ask = DEL_NONE;
-            ui_toast("Deleting" T_ELLIPSIS);
+            ui_toast("正在删除" T_ELLIPSIS);
         }
         ui_damage_all();
         return;
@@ -275,15 +275,15 @@ void dark_key(int k)
             if (!r) break;
             /* LEFT: Delete roll, never the one in the camera */
             if (r->in_camera && (k == FK_LEFT || !finished_in_camera(r)))
-                ui_toast(ui_realistic() ? "Still in the camera " T_MDASH " rewind it first"
-                                        : "Still in the camera " T_MDASH " finish it on the Roll page first");
+                ui_toast(ui_realistic() ? "胶卷仍在相机中，请先回卷。"
+                                        : "胶卷仍在相机中，请先结束本卷。");
             else if (k == FK_LEFT) dk_ask = has_prints(r) || r->jpegs ? DEL_WHICH : DEL_WHOLE;   /* no prints: no choice */
             else if (is_waiting(r) && k == FK_SET) marked[dk_sel] ^= 1;
             else if (has_prints(r)) ui_go(SCR_PRINTS, r->number, GO_FADE);
             break;
         case FK_INFO:
             if (count_waiting(0)) dk_ask = ASK_DEVELOP;
-            else ui_toast(nrolls ? "Nothing to develop" : "No rolls yet");
+            else ui_toast(nrolls ? "没有待冲洗照片" : "暂无胶卷");
             break;
         case FK_PLAY:
             ui_go(SCR_PRINTS, r && has_prints(r) ? r->number : 0, GO_FADE);
@@ -303,7 +303,7 @@ static void dark_delete()
 {
     int left = fos_lab_delete(rolls[dk_sel].number, dk_doing == DEL_WHOLE, dm->frames);
     dk_doing = DEL_NONE;
-    ui_toast(left ? "Not all of it could be deleted" : "Deleted");
+    ui_toast(left ? "部分文件未删除" : "已删除");
     rescan();
     memset(marked, 0, sizeof(marked));
     if (dk_sel >= nrolls) dk_sel = nrolls > 0 ? nrolls - 1 : 0;
@@ -348,13 +348,13 @@ static void dark_row(int i, int y)
     /* a film that has left the shelf: by the name its log has, not as the film it would fall back to */
     fos_text(cv, &fos_font_mdb, x + 42, y + 27, r->gone[0] ? r->gone : fos_films[r->film].name, sel ? C_TEXT : C_TEXT2, OPAQUE, 0);
     const char *when = r->last[0] ? r->last : r->loaded;
-    snprintf(b, sizeof(b), "Roll %03d " T_DOT " %d frame%s " T_DOT " %s", r->number, r->shot, r->shot == 1 ? "" : "s", short_date(when));
+    snprintf(b, sizeof(b), "胶卷 %03d " T_DOT " %d 张 " T_DOT " %s", r->number, r->shot, short_date(when));
     fos_text(cv, &fos_font_sm, x + 42, y + 48, b, C_TEXT3, OPAQUE, 0);
     fcol c;
-    if (r->in_camera && !finished_in_camera(r)) { snprintf(b, sizeof(b), "IN CAMERA"); c = C_TEXT3; }
-    else if (is_developed(r)) { snprintf(b, sizeof(b), "DEVELOPED"); c = C_TEXT3; }
-    else if (r->developed) { snprintf(b, sizeof(b), "%d OF %d DEVELOPED", r->developed, r->shot); c = C_ACCENT; }
-    else { snprintf(b, sizeof(b), "TO DEVELOP"); c = C_ACCENT; }
+    if (r->in_camera && !finished_in_camera(r)) { snprintf(b, sizeof(b), "机内"); c = C_TEXT3; }
+    else if (is_developed(r)) { snprintf(b, sizeof(b), "已冲洗"); c = C_TEXT3; }
+    else if (r->developed) { snprintf(b, sizeof(b), "已冲洗 %d / %d", r->developed, r->shot); c = C_ACCENT; }
+    else { snprintf(b, sizeof(b), "待冲洗"); c = C_ACCENT; }
     fos_text_r(cv, &fos_font_xs, DK_X + DK_W - 24, y + 36, b, c, OPAQUE, 48);
 }
 
@@ -363,14 +363,14 @@ static void dark_sheet()
 {
     if (dk_ask) dk_said = dk_ask;
     const struct fos_lab_roll *r = &rolls[dk_sel];
-    char t[48], b[96];
+    char t[48], b[144];
     if (dk_said == ASK_DEVELOP)
     {
         /* what will be developed, how big, how long it should take */
-        static const char *const names[FOS_SIZES] = { "Small", "Medium", "Large" };
-        static const char *const what[FOS_SIZES] = { "the screen's 720 " T_TIMES " 480", "a third of the sensor each way, zoom",
-                                                     "half the sensor each way, more zoom" };
-        char eta[32], alt[24];
+        static const char *const names[FOS_SIZES] = { "小", "中", "大" };
+        static const char *const what[FOS_SIZES] = { "屏幕尺寸 720 " T_TIMES " 480", "宽高为传感器的三分之一，可放大",
+                                                     "宽高为传感器的一半，可进一步放大" };
+        char eta[48], alt[24];
         int nm = count_marked(), frames = 0, n = 0, size = cur_size(), exact;
         for (int i = 0; i < nrolls; i++)
             if (is_waiting(&rolls[i]) && (!nm || marked[i]))
@@ -379,19 +379,19 @@ static void dark_sheet()
                 frames += rolls[i].shot - (rolls[i].jpegs < rolls[i].developed ? rolls[i].jpegs : rolls[i].developed);
             }
         format_eta(eta, sizeof(eta), frames, ms_per_frame[size], 0);
-        if (fos_port_battery(&exact) <= 10) snprintf(t, sizeof(t), "The battery is low. Develop?");
-        else snprintf(t, sizeof(t), "Develop %d roll%s?", n, n == 1 ? "" : "s");
-        snprintf(b, sizeof(b), "%d frame%s " T_DOT " %s: %s " T_DOT " %s", frames, frames == 1 ? "" : "s", names[size], what[size], eta);
-        snprintf(alt, sizeof(alt), "Size: %s", names[size]);
-        ui_sheet3(dk_sheet.x, t, b, "Develop", alt, "Cancel");
+        if (fos_port_battery(&exact) <= 10) snprintf(t, sizeof(t), "电量较低。继续冲洗？");
+        else snprintf(t, sizeof(t), "冲洗 %d 卷？", n);
+        snprintf(b, sizeof(b), "%d 张 " T_DOT " %s尺寸：%s " T_DOT " %s", frames, names[size], what[size], eta);
+        snprintf(alt, sizeof(alt), "尺寸：%s", names[size]);
+        ui_sheet3(dk_sheet.x, t, b, "冲洗", alt, "取消");
         return;
     }
     int which = dk_said == DEL_WHICH, prints = dk_said == DEL_PRINTS;
-    snprintf(t, sizeof(t), which ? "Delete roll %03d?" : prints ? "Delete its prints?" : "Delete all of roll %03d?", r->number);
-    snprintf(b, sizeof(b), "Its %d frame%s, prints and log. They can't come back.", r->shot, r->shot == 1 ? "" : "s");
+    snprintf(t, sizeof(t), which ? "删除胶卷 %03d？" : prints ? "删除本卷成片？" : "删除胶卷 %03d 的所有文件？", r->number);
+    snprintf(b, sizeof(b), "将永久删除 %d 张原片、成片和日志。", r->shot);
     /* which part: SET, INFO; then sure? SET */
-    ui_sheet3(dk_sheet.x, t, which ? "Prints only keeps the RAW files and the log." : prints ? "Its JPEGs in DCIM go too." : b,
-              which ? "Prints only" : "Delete", which ? "Whole roll" : 0, which ? "Cancel" : "Keep");
+    ui_sheet3(dk_sheet.x, t, which ? "仅删除成片会保留 RAW 文件和日志。" : prints ? "DCIM 中本卷的 JPEG 也会删除。" : b,
+              which ? "仅删成片" : "删除", which ? "删除整卷" : 0, which ? "取消" : "保留");
 }
 
 void dark_draw()
@@ -407,7 +407,7 @@ void dark_draw()
     dk_sheet_drawn = sheet;
     if (!dm)
     {
-        fos_text_c(cv, &fos_font_md, 360, DK_Y + 120, "Not enough memory for the darkroom.", C_TEXT3, OPAQUE, 0);
+        fos_text_c(cv, &fos_font_md, 360, DK_Y + 120, "内存不足，无法打开暗房。", C_TEXT3, OPAQUE, 0);
         return;
     }
     if (dk_hints_for != dk_sel * 2 + marked[dk_sel]) dark_hints();
@@ -418,7 +418,7 @@ void dark_draw()
     fos_clip(cv, 0, DK_Y, FOS_W, DK_Y + DK_ROWS * DK_ROW);
     if (!nrolls)
     {
-        fos_text_c(cv, &fos_font_md, 360, DK_Y + 120, ui_realistic() ? "Shot rolls appear here once they are rewound." : "Shot rolls appear here once they are finished.", C_TEXT3, OPAQUE, 0);
+        fos_text_c(cv, &fos_font_md, 360, DK_Y + 120, ui_realistic() ? "回卷后，拍过的胶卷会出现在这里。" : "结束拍摄后，胶卷会出现在这里。", C_TEXT3, OPAQUE, 0);
         *cv = save;
         return;
     }
@@ -520,7 +520,7 @@ enum { DV_TRAY = 1, DV_ROW = 2, DV_PANEL = 4, DV_BAR = 8, DV_HINTS = 16, DV_BATT
 static int dv_dirty;
 static int bar_drawn, last_doing = -1, panel_t, batt_t;
 static char eta_drawn[64];
-static char last_error[72];             /* why the last frame that failed did */
+static char last_error[112];             /* why the last frame that failed did */
 
 void dark_queue_clear() { nqueue = 0; }
 void dark_queue_add(int roll) { if (dark_mem() && nqueue < MAX_ROLLS) queue[nqueue++] = roll; }
@@ -640,7 +640,7 @@ static void next_job()
                 snprintf(msg, sizeof(msg), "darkroom: roll %03d frame %d: its film (%s) is not on the shelf any more", cur_roll,
                          f->no, cur_gone);
                 fos_port_log(msg);
-                snprintf(last_error, sizeof(last_error), "%.15s has left the shelf " T_MDASH " the RAWs are still on the card", cur_gone);
+                snprintf(last_error, sizeof(last_error), "%.15s 已不在胶卷架上 " T_MDASH " RAW 仍在卡上", cur_gone);
                 failed_frames++;
                 done_frames++;
                 continue;
@@ -658,17 +658,17 @@ static void next_job()
                 {
                     jpeg_frames++;
                     if (jpeg_frames == 1)
-                        snprintf(last_error, sizeof(last_error), "%.8s was shot as JPEG " T_MDASH " set Image quality to RAW", base);
+                        snprintf(last_error, sizeof(last_error), "%.8s 是 JPEG " T_MDASH " 请改用 RAW 拍摄", base);
                     else
-                        snprintf(last_error, sizeof(last_error), "%d frames were shot as JPEG " T_MDASH " set Image quality to RAW",
+                        snprintf(last_error, sizeof(last_error), "%d 张是 JPEG " T_MDASH " 请改用 RAW 拍摄",
                                  jpeg_frames);
                 }
                 else if (!jpeg_frames)
                 {
                     if (f->cr2[0])
-                        snprintf(last_error, sizeof(last_error), "%s isn't on the card " T_MDASH " was it deleted?", base);
+                        snprintf(last_error, sizeof(last_error), "卡上找不到 %s " T_MDASH " 文件可能已被删除", base);
                     else
-                        snprintf(last_error, sizeof(last_error), "No RAW file " T_MDASH " shoot with Image quality RAW");
+                        snprintf(last_error, sizeof(last_error), "找不到 RAW 文件 " T_MDASH " 请改用 RAW 拍摄");
                 }
                 failed_frames++;
                 done_frames++;
@@ -692,7 +692,7 @@ static void next_job()
             memset(ghost, 255, GHOST_W * GHOST_H);      /* fresh paper */
             dv_dirty |= DV_PANEL;
             if (dev) return;
-            snprintf(last_error, sizeof(last_error), "Not enough memory");
+            snprintf(last_error, sizeof(last_error), "内存不足");
             failed_frames++;
             done_frames++;
         }
@@ -741,10 +741,10 @@ static void frame_finished(int ok)
     }
     else
     {
-        const char *why = fos_dev_error(dev) && fos_dev_error(dev)[0] ? fos_dev_error(dev) : "stopped without a reason";
+        const char *why = fos_dev_error(dev) && fos_dev_error(dev)[0] ? fos_dev_error(dev) : "冲洗意外停止";
         snprintf(msg, sizeof(msg), "darkroom: roll %03d frame %d: %s", cur_roll, cur_frame, why);
         fos_port_log(msg);
-        snprintf(last_error, sizeof(last_error), "Frame %d: %s", cur_frame, why);
+        snprintf(last_error, sizeof(last_error), "第 %d 张：%s", cur_frame, why);
         failed_frames++;
     }
     done_frames++;
@@ -781,7 +781,7 @@ static void develop_bake()
     ui_to_bg(1);
     /* the room: dark, the safelight from above */
     fos_vgrad(cv, 0, 0, FOS_W, FOS_H, RAMP_RED, LV12(30), LV12(7));
-    fos_text(cv, &fos_font_xs, 24, 26, "DARKROOM", SL_TEXT2, OPAQUE, 64);
+    fos_text(cv, &fos_font_xs, 24, 26, "暗房", SL_TEXT2, OPAQUE, 64);
     /* the tray and the developer in it */
     fos_rrect(cv, TRAY_X, TRAY_Y, TRAY_W, TRAY_H, 16, SL(26), OPAQUE);
     fos_rrect_line(cv, TRAY_X, TRAY_Y, TRAY_W, TRAY_H, 16, 2, SL(48), OPAQUE);
@@ -886,7 +886,7 @@ int develop_update(int dt)
     if (!ghost || !img || !dry || !dm)
     {
         /* no memory for the scene: say so and stop */
-        if (!finished) { finished = 1; fos_port_action(FA_BUSY, 0, 0); ui_toast("Not enough memory to develop"); }
+        if (!finished) { finished = 1; fos_port_action(FA_BUSY, 0, 0); ui_toast("内存不足，无法冲洗"); }
         return 0;
     }
     int moving = spring_step(&stop_sheet, asking_stop ? 1 : 0, dt, 3.0f, 0.95f);
@@ -910,8 +910,7 @@ int develop_update(int dt)
                 if (dv_made < dv_size)
                 {
                     char msg[64];
-                    snprintf(msg, sizeof(msg), "Not enough memory for %s prints: %s", dv_size == FOS_SIZE_L ? "large" : "medium",
-                             dv_made == FOS_SIZE_M ? "medium" : "small");
+                    snprintf(msg, sizeof(msg), "内存不足，改为%s尺寸。", dv_made == FOS_SIZE_M ? "中" : "小");
                     ui_toast(msg);
                     dv_size = dv_made;                  /* said once: the rest of the roll the same */
                 }
@@ -1000,11 +999,11 @@ static const char *stage_name()
 {
     switch (fos_dev_doing(dev))
     {
-        case FOS_DEV_MIXING:     return "Mixing the chemistry";
-        case FOS_DEV_DEVELOPING: return "Exposing the paper";
-        case FOS_DEV_FIXING:     return "Developer";
-        case FOS_DEV_DRYING:     return "Fixer " T_DOT " wash";
-        case FOS_DEV_ENLARGING:  return "Enlarging";
+        case FOS_DEV_MIXING:     return "调配药液";
+        case FOS_DEV_DEVELOPING: return "相纸曝光";
+        case FOS_DEV_FIXING:     return "显影";
+        case FOS_DEV_DRYING:     return "定影" T_DOT " 水洗";
+        case FOS_DEV_ENLARGING:  return "放大印相";
     }
     return "";
 }
@@ -1053,9 +1052,9 @@ static void develop_eta(char *buf, int size)
     int left = total_frames - done_frames;
     int per = ms_per_frame[fos_clamp(dv_made >= 0 ? dv_made : dv_size, 0, FOS_SIZES - 1)];
     int spent = dev ? ui_now - frame_t0 : 0;
-    char eta[32];
+    char eta[48];
     format_eta(eta, sizeof(eta), left, per, -(spent < per ? spent : per));
-    snprintf(buf, size, "%d to go " T_DOT " %s", left, eta);
+    snprintf(buf, size, "剩余 %d 张 " T_DOT " %s", left, eta);
 }
 
 /* the job as a whole along the bar, in pixels of its width */
@@ -1085,28 +1084,28 @@ static void draw_panel()
     ui_bg_restore(PANEL_X, BAR_Y + 14, PANEL_W, DRY_Y - 8 - BAR_Y - 14);
     if (finished)
     {
-        fos_text_c(cv, &fos_font_xs, PANEL_CX, 104, "DONE", SL_ACCENT, OPAQUE, 64);
-        snprintf(b, sizeof(b), "%d roll%s", rolls_done, rolls_done == 1 ? "" : "s");
+        fos_text_c(cv, &fos_font_xs, PANEL_CX, 104, "完成", SL_ACCENT, OPAQUE, 64);
+        snprintf(b, sizeof(b), "%d 卷", rolls_done);
         fos_text_c(cv, &fos_font_lg, PANEL_CX, 140, b, SL_TEXT, OPAQUE, 0);
-        snprintf(b, sizeof(b), "%d print%s", done_frames - failed_frames, done_frames - failed_frames == 1 ? "" : "s");
+        snprintf(b, sizeof(b), "%d 张成片", done_frames - failed_frames);
         fos_text_c(cv, &fos_font_sm, PANEL_CX, 166, b, SL_TEXT2, OPAQUE, 0);
         if (failed_frames)
         {
-            snprintf(b, sizeof(b), "%d frame%s could not be developed", failed_frames, failed_frames == 1 ? "" : "s");
+            snprintf(b, sizeof(b), "%d 张未能冲洗", failed_frames);
             fos_text_c(cv, &fos_font_sm, PANEL_CX, BAR_Y + 40, b, SL_TEXT2, OPAQUE, 0);
             text_lines_c(&fos_font_xs, PANEL_CX, BAR_Y + 62, 16, PANEL_W, last_error, SL_TEXT3);
         }
     }
     else
     {
-        snprintf(b, sizeof(b), "ROLL %03d", cur_roll);
+        snprintf(b, sizeof(b), "胶卷 %03d", cur_roll);
         fos_text_c(cv, &fos_font_xs, PANEL_CX, 104, b, SL_ACCENT, OPAQUE, 64);
         fos_text_c(cv, &fos_font_lg, PANEL_CX, 140, fos_films[cur_film].name, SL_TEXT, OPAQUE, 0);
-        if (cur_frame) snprintf(b, sizeof(b), "Frame %d of %d", cur_frame, nframes);
+        if (cur_frame) snprintf(b, sizeof(b), "第 %d 张 / 共 %d 张", cur_frame, nframes);
         else b[0] = 0;
         fos_text_c(cv, &fos_font_md, PANEL_CX, 172, b, SL_TEXT2, OPAQUE, 0);
         /* the size of its print, once the camera has said what it can make */
-        static const char *const names[FOS_SIZES] = { "SMALL", "MEDIUM", "LARGE" };
+        static const char *const names[FOS_SIZES] = { "小", "中", "大" };
         if (dv_made >= 0) snprintf(b, sizeof(b), "%s " T_DOT " %d " T_TIMES " %d", names[fos_clamp(dv_made, 0, FOS_SIZES - 1)], dv_w, dv_h);
         else snprintf(b, sizeof(b), "%s", names[dv_size]);
         fos_text_c(cv, &fos_font_xs, PANEL_CX, 204, b, SL_TEXT3, OPAQUE, 40);
@@ -1124,17 +1123,17 @@ static void develop_hints()
     if (finished)
     {
         x += ui_keycap(x, base, "SET") + 8;
-        x += fos_text(cv, &fos_font_sm, x, base - 1, "See the prints", SL_TEXT2, OPAQUE, 0) + 22;
+        x += fos_text(cv, &fos_font_sm, x, base - 1, "查看成片", SL_TEXT2, OPAQUE, 0) + 22;
         x += ui_keycap(x, base, "MENU") + 8;
-        fos_text(cv, &fos_font_sm, x, base - 1, "Darkroom", SL_TEXT2, OPAQUE, 0);
+        fos_text(cv, &fos_font_sm, x, base - 1, "暗房", SL_TEXT2, OPAQUE, 0);
     }
     else
     {
         x += ui_keycap(x, base, "MENU") + 8;
-        x += fos_text(cv, &fos_font_sm, x, base - 1, "Stop", SL_TEXT2, OPAQUE, 0) + 22;
+        x += fos_text(cv, &fos_font_sm, x, base - 1, "停止", SL_TEXT2, OPAQUE, 0) + 22;
         x += ui_keycap(x, base, FOS_KEY_INFO) + 8;
-        fos_text(cv, &fos_font_sm, x, base - 1, dv_dimmed ? "Any button: screen back" : "Dim the screen", SL_TEXT2, OPAQUE, 0);
-        fos_text_r(cv, &fos_font_sm, FOS_W - 24, base - 1, "Keep the camera on", SL_TEXT3, OPAQUE, 0);
+        fos_text(cv, &fos_font_sm, x, base - 1, dv_dimmed ? "任意键恢复显示" : "熄屏", SL_TEXT2, OPAQUE, 0);
+        fos_text_r(cv, &fos_font_sm, FOS_W - 24, base - 1, "请保持相机开机", SL_TEXT3, OPAQUE, 0);
     }
     ui_damage(HINTS_Y - 8, FOS_H);
 }
@@ -1168,7 +1167,7 @@ void develop_draw()
     if (what & DV_HINTS) develop_hints();
     if (what & DV_BATT) room_battery();
     if (stop_sheet.x > 0.002f)
-        ui_sheet(stop_sheet.x, "Stop developing?", "The prints made so far are kept; the rest wait in the darkroom.", "Stop", "Keep going");
+        ui_sheet(stop_sheet.x, "停止冲洗？", "已冲洗的成片会保留，其余可稍后冲洗。", "停止", "继续");
 }
 
 /* ================================================================ the prints */
@@ -1204,7 +1203,7 @@ static int pv_zsteps[4], pv_znsteps;    /* the file's pixels to a screen pixel a
 static int pv_zlevel;                   /* 0: the whole print; 1 .. pv_znsteps: into it */
 static int pv_zx, pv_zy;                /* the middle of the view, in the file's pixels */
 static uint8_t *pv_zrows;               /* the file's rows on show, as read */
-static char pv_note[40];                /* said in the details bar, in place of the hints */
+static char pv_note[72];                /* said in the details bar, in place of the hints */
 
 static void pv_zoom_close()
 {
@@ -1314,10 +1313,10 @@ void prints_enter(int arg)
     {
         ui_bg_plain();
         ui_to_bg(1);
-        ui_status_bar("PRINTS");
-        fos_text_c(cv, &fos_font_lg, 360, 220, "No prints yet", C_TEXT, OPAQUE, 0);
-        fos_text_c(cv, &fos_font_sm, 360, 248, "Develop a roll in the darkroom and its prints show here.", C_TEXT3, OPAQUE, 0);
-        struct hint h[] = { { "SET", "Darkroom" }, { "MENU", "Back" } };
+        ui_status_bar("成片");
+        fos_text_c(cv, &fos_font_lg, 360, 220, "暂无成片", C_TEXT, OPAQUE, 0);
+        fos_text_c(cv, &fos_font_sm, 360, 248, "在暗房冲洗后，成片会出现在这里。", C_TEXT3, OPAQUE, 0);
+        struct hint h[] = { { "SET", "暗房" }, { "MENU", "返回" } };
         ui_hints(h, 2);
         ui_to_bg(0);
     }
@@ -1404,7 +1403,7 @@ void prints_key(int k)
                 }
                 else
                 {
-                    snprintf(pv_note, sizeof(pv_note), "DEVELOPED SMALL: NO ZOOM");
+                    snprintf(pv_note, sizeof(pv_note), "小尺寸成片不可放大");
                     pv_info = 1;
                     pv_info_t = 0;
                 }
@@ -1575,7 +1574,7 @@ void prints_draw()
     {
         memset(cv->px, PX_BLACK, FOS_W * FOS_H);
         char b[64];
-        snprintf(b, sizeof(b), pv_mode ? "Frame %d was not developed" : "No contact sheet", pv_cur);
+        snprintf(b, sizeof(b), pv_mode ? "第 %d 张尚未冲洗" : "没有缩略图", pv_cur);
         ui_photo_text(&fos_font_md, 360, 244, b, 0, 1);
         /* and why, when the darkroom couldn't */
         const struct fos_lab_frame *m = pv_mode && pv_cur >= 1 && pv_cur <= FOS_MAX_FRAMES ? &pv_meta[pv_cur - 1] : 0;
@@ -1583,9 +1582,9 @@ void prints_draw()
         {
             const char *base = strrchr(m->cr2, '/');
             base = base ? base + 1 : m->cr2;
-            if (m->jpeg) snprintf(b, sizeof(b), "%.8s was shot as JPEG: set Image quality to RAW", base);
-            else if (m->cr2[0]) snprintf(b, sizeof(b), "%s isn't on the card", base);
-            else snprintf(b, sizeof(b), "No RAW file was logged for it");
+            if (m->jpeg) snprintf(b, sizeof(b), "%.8s 是 JPEG，请改用 RAW 拍摄", base);
+            else if (m->cr2[0]) snprintf(b, sizeof(b), "卡上没有 %s", base);
+            else snprintf(b, sizeof(b), "没有记录对应的 RAW 文件");
             ui_photo_text(&fos_font_sm, 360, 274, b, 0, 1);
         }
     }
@@ -1603,12 +1602,12 @@ void prints_draw()
         memset(&cv->px[y * cv->pitch], PX_PANEL, FOS_W * INFO_H);
         memset(&cv->px[y * cv->pitch], PX_LINE, FOS_W);
         const struct fos_lab_frame *m = pv_cur >= 1 && pv_cur <= FOS_MAX_FRAMES ? &pv_meta[pv_cur - 1] : 0;
-        snprintf(b, sizeof(b), "ROLL %03d", r->number);
+        snprintf(b, sizeof(b), "胶卷 %03d", r->number);
         int x = 20 + ui_photo_text(&fos_font_xs, 20, y + 28, b, 1, 0);
-        snprintf(b, sizeof(b), "%s " T_DOT " frame %d of %d", fos_films[r->film].name, pv_cur, pv_frames);
+        snprintf(b, sizeof(b), "%s " T_DOT " 第 %d 张 / 共 %d 张", fos_films[r->film].name, pv_cur, pv_frames);
         x += 14 + ui_photo_text(&fos_font_sm, x + 14, y + 28, b, 0, 0);
-        const char *hint = pv_note[0] ? pv_note : zoomed ? "ARROWS MOVE   SET OUT" :
-                           !pv_mode ? "SET OPEN   WHEEL ROLLS" : pv_znsteps ? "WHEEL ZOOM   SET SHEET" : "SET SHEET   " FOS_KEY_INFO " HIDE";
+        const char *hint = pv_note[0] ? pv_note : zoomed ? "方向键 移动   SET 退出" :
+                           !pv_mode ? "SET 打开   拨轮 换卷" : pv_znsteps ? "拨轮 缩放   SET 缩略图" : "SET 缩略图   " FOS_KEY_INFO " 隐藏";
         int hint_w = fos_text_w(&fos_font_xs, hint, pv_note[0] ? 40 : 0);
         if (m && m->when[0])
         {
