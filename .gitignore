@@ -1,8 +1,5 @@
-.work/
-dist/
-__pycache__/
-*.pyc
 .DS_Store
-# Never publish camera dumps or private settings.
-ROM*.BIN
-research-*/
+/firmware/
+60D00111.FIR
+eos60d-v111-mac.dmg
+eos60d-v111-win.zip

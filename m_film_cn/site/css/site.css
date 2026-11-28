@@ -1,0 +1,574 @@
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(../fonts/Barlow-Medium.ttf); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(../fonts/Barlow-SemiBold.ttf); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(../fonts/Barlow-Bold.ttf); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(../fonts/BarlowCondensed-Bold.ttf); }
+
+:root {
+  --bg: #0f0e0d;
+  --bg2: #171513;
+  --ink: #efe9e1;
+  --muted: #a39a8f;
+  --faint: #6c645b;
+  --line: #2a2725;
+  --amber: #eca834;
+  --amber-ink: #1a1206;
+  --red: #e0442f;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 17px/1.55 Barlow, "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+h1, h2 { font-family: "Barlow Condensed", Barlow, "Noto Sans Thai", sans-serif; font-weight: 700; letter-spacing: .01em; line-height: 1.02; margin: 0 0 .4em; }
+h1 { font-size: clamp(40px, 5.4vw, 72px); }
+h2 { font-size: clamp(28px, 3.4vw, 40px); }
+p { margin: 0 0 1em; color: var(--muted); max-width: 62ch; }
+
+.btn {
+  display: inline-block; padding: 12px 20px; border-radius: 999px;
+  background: var(--amber); color: var(--amber-ink); font-weight: 700; text-decoration: none;
+  transition: transform .15s, background .15s;
+}
+.btn:hover { background: #f5bb55; transform: translateY(-1px); }
+.btn.small { padding: 7px 14px; font-size: 15px; }
+.link { color: var(--amber); text-decoration: none; font-weight: 600; }
+
+/* ---------------------------------------------------------------- header */
+
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px max(16px, 3vw);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 700 20px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+.top nav a:not(.btn) { text-decoration: none; color: var(--muted); }
+.top nav a:not(.btn):hover { color: var(--ink); }
+.lang { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 4px 8px; font: inherit; cursor: pointer; }
+@media (max-width: 640px) { .top nav a:not(.btn) { display: none; } }
+
+/* ---------------------------------------------------------------- hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "stage text" "stage guide";
+  gap: 8px 48px;
+  padding: 28px max(16px, 3vw) 64px;
+  max-width: 1360px; margin: 0 auto;
+}
+.hero-text { grid-area: text; }
+.stage { grid-area: stage; min-width: 0; }
+.guide { grid-area: guide; align-self: start; padding-top: 12px; }
+.hero-text h1 { font-size: clamp(36px, 3.8vw, 56px); }
+.hero-text .lede { font-size: 16px; }
+@media (max-width: 980px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "text" "stage" "guide"; gap: 24px; }
+}
+
+.picker { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.picker-label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.select { position: relative; display: inline-block; }
+.select::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+  border: solid var(--amber); border-width: 0 2px 2px 0; rotate: 45deg; pointer-events: none;
+}
+.select select {
+  appearance: none; -webkit-appearance: none;
+  font: 600 16px Barlow, "Noto Sans Thai", sans-serif; color: var(--ink);
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 40px 9px 14px; cursor: pointer;
+}
+.select select:hover, .select select:focus-visible { border-color: var(--amber); outline: none; }
+.select select option, .select select optgroup { background: var(--bg2); color: var(--ink); }
+.select.wide, .select.wide select { width: 100%; }
+
+/* ---------------------------------------------------------------- the camera
+   Positions are in % of the body drawing (img/eosm-back.svg, 1100 x 740):
+   x / 1100 and y / 740, so a photo can replace the drawing. */
+
+.cam {
+  position: relative;
+  aspect-ratio: 1100 / 740;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .55));
+}
+.cam .body { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.screen {
+  position: absolute;
+  overflow: hidden; background: #000; border-radius: 2px;
+}
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; object-fit: contain; }
+.blackout { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.blackout.on { animation: blackout .18s ease-out; }
+@keyframes blackout { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--muted); font-size: 14px; background: #050505; transition: opacity .4s;
+}
+.loading.gone { opacity: 0; pointer-events: none; }
+
+.ctl {
+  --x: 50; --y: 50; --d: 5;
+  position: absolute;
+  left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+  width: calc(var(--d) * 1%); aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0; padding: 0; cursor: pointer;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #4a4744, #2b2927 60%, #1b1a19);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .18), 0 1px 2px rgba(0, 0, 0, .6);
+  color: #d8d2ca; font: 700 clamp(6px, 1.05vw, 11px) Barlow, sans-serif; letter-spacing: .04em;
+  transition: filter .08s, transform .08s;
+}
+.ctl:hover { filter: brightness(1.25); }
+.ctl.down, .ctl:active { transform: scale(.94); filter: brightness(.85); }
+.ctl:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.ctl.play  { color: #9fd29a; font-size: clamp(7px, 1.3vw, 14px); }
+.ctl.menu, .ctl.info { font-size: clamp(5px, .85vw, 10px); }
+.ctl.home  { font-size: clamp(7px, 1.2vw, 13px); }
+.ctl.q     { font: 700 clamp(7px, 1.25vw, 15px) Georgia, 'Times New Roman', serif; }
+.ctl.pill  { aspect-ratio: 2.1; border-radius: 999px; }
+.ctl.deco  { cursor: default; font-size: clamp(5px, .7vw, 9px); color: #a8a29a; }
+.ctl.deco:active { transform: none; filter: none; }
+.ctl.rec   { cursor: default; }
+.ctl.lv { font-size: 0; }
+.ctl.lv::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: var(--red); opacity: .55; }
+.cam.lv-on .ctl.lv::after { opacity: 1; box-shadow: 0 0 6px var(--red); }
+.ctl.rec::after { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: var(--red); }
+
+/* top plate: the shutter button's chrome cap is drawn by the button */
+.ctl.shutter {
+  aspect-ratio: 2.4; border-radius: 10px 10px 4px 4px; background: transparent; box-shadow: none;
+}
+.ctl.shutter span {
+  position: absolute; inset: 18% 8% 10%; border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(#b9b4ad, #6e6a65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
+  transition: transform .06s;
+}
+.ctl.shutter.half span { transform: translateY(12%); }
+.ctl.shutter.down span { transform: translateY(26%); }
+.ctl.shutter::before {
+  content: "SHUTTER"; position: absolute; left: 50%; bottom: 120%; translate: -50% 0;
+  font-size: clamp(7px, .9vw, 10px); color: var(--amber); letter-spacing: .14em; white-space: nowrap;
+  animation: nudge 2.4s ease-in-out infinite;
+}
+.cam.shot-once .ctl.shutter::before { display: none; }
+@keyframes nudge { 0%, 100% { opacity: .9; } 50% { opacity: .35; } }
+.ctl.power { aspect-ratio: 2.6; border-radius: 6px; background: linear-gradient(#8a8580, #4f4c48); }
+.cam.off .ctl.power { background: linear-gradient(#55524e, #34322f); }
+
+/* the Quick Control Dial: turn it (drag, wheel), press its edges, SET */
+.dial {
+  position: absolute; aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; touch-action: none;
+}
+.dial-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    repeating-conic-gradient(from var(--turn, 0deg), #3b3936 0 3deg, #262422 3deg 6deg),
+    #2a2826;
+  -webkit-mask: radial-gradient(circle, transparent 57%, #000 58%);
+          mask: radial-gradient(circle, transparent 57%, #000 58%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  cursor: grab;
+}
+.dial.turning .dial-ring { cursor: grabbing; }
+.ctl.dpad {
+  --d: 22; aspect-ratio: 1; background: transparent; box-shadow: none; border-radius: 30%;
+}
+.ctl.dpad::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; background: #8d877f; opacity: .7;
+}
+.ctl.dpad.up    { --x: 50; --y: 10; }
+.ctl.dpad.down  { --x: 50; --y: 90; }
+.ctl.dpad.left  { --x: 10; --y: 50; }
+.ctl.dpad.right { --x: 90; --y: 50; }
+.ctl.dpad:hover::after { background: var(--amber); opacity: 1; }
+.ctl.set { --x: 50; --y: 50; --d: 38; font-size: clamp(6px, 1vw, 12px); }
+
+.cam-under {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  max-width: 1000px; margin: 18px auto 0; font-size: 14px; color: var(--muted);
+}
+.status { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.status.live .dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.status.work .dot { background: var(--amber); animation: nudge 1s infinite; }
+.wheel-hint { display: flex; align-items: center; gap: 8px; }
+.mini {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--ink); font-size: 18px; cursor: pointer;
+}
+.mini:hover { border-color: var(--amber); }
+
+/* ---------------------------------------------------------------- guide */
+
+.steps { list-style: none; padding: 0; margin: 0 0 20px; counter-reset: s; }
+.steps li {
+  counter-increment: s; position: relative; padding: 0 0 18px 44px; color: var(--muted);
+}
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 14px Barlow, sans-serif;
+  border: 1px solid var(--line); color: var(--faint);
+}
+.steps li b { display: block; color: var(--ink); font-weight: 700; }
+.steps li span { font-size: 15px; }
+.steps li.now::before { border-color: var(--amber); color: var(--amber); }
+.steps li.done::before { content: "✓"; background: var(--amber); border-color: var(--amber); color: var(--amber-ink); }
+.steps li.done b { color: var(--muted); }
+.keys { margin-bottom: 22px; font-size: 14px; color: var(--muted); }
+.keys summary { cursor: pointer; color: var(--ink); }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 10px 0 0; }
+.keys dt { font-family: ui-monospace, monospace; color: var(--ink); }
+.keys dd { margin: 0; }
+
+/* ---------------------------------------------------------------- bands */
+
+.band { max-width: 1360px; margin: 0 auto; padding: 64px max(16px, 3vw); border-top: 1px solid var(--line); }
+.strip {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr);
+  gap: 14px; overflow-x: auto; padding-bottom: 8px; margin-top: 24px;
+  scroll-snap-type: x mandatory;
+}
+.strip figure { margin: 0; scroll-snap-align: start; }
+.strip img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; display: block; }
+.strip figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.darkrooms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+@media (max-width: 800px) { .darkrooms { grid-template-columns: minmax(0, 1fr); } }
+.prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .prices { grid-template-columns: minmax(0, 1fr); } }
+.price { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.price b { display: block; font: 700 26px "Barlow Condensed", sans-serif; }
+.price span { font-size: 14px; color: var(--muted); }
+.price.best { border-color: var(--amber); }
+
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  padding: 28px max(16px, 3vw); border-top: 1px solid var(--line); font-size: 14px; color: var(--faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- download */
+
+.get { text-align: center; }
+.get p { margin-inline: auto; }
+
+.dl {
+  width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--bg2); color: var(--ink);
+}
+.dl::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
+.dl-in { position: relative; padding: 28px 24px 22px; }
+.dl h2 { font-size: 32px; margin-bottom: 18px; }
+.dl-x {
+  position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer;
+}
+.dl-x:hover { color: var(--ink); background: var(--line); }
+.field { display: block; margin-bottom: 16px; }
+.field > span:first-child { display: block; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.dl-note { font-size: 14px; color: var(--muted); margin: -6px 0 14px; min-height: 0; }
+.dl-note:empty { display: none; }
+.price-pick {
+  display: flex; align-items: baseline; gap: 6px; padding: 6px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+}
+.price-pick:focus-within { border-color: var(--amber); }
+.price-pick .cur { font: 700 34px "Barlow Condensed", sans-serif; color: var(--amber); }
+.price-pick input {
+  flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); outline: none;
+  font: 700 44px "Barlow Condensed", sans-serif; -moz-appearance: textfield;
+}
+.price-pick input::-webkit-inner-spin-button, .price-pick input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.price-pick .cur-tail { font-size: 14px; color: var(--faint); }
+#dl-range { width: 100%; margin: 14px 0 10px; accent-color: var(--amber); }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.presets button {
+  flex: 1; min-width: 56px; padding: 8px 0; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--muted); font: 600 15px Barlow, sans-serif; cursor: pointer;
+}
+.presets button:hover { color: var(--ink); }
+.presets button.on { border-color: var(--amber); color: var(--amber); }
+.dl-go { width: 100%; border: 0; font: 700 17px Barlow, "Noto Sans Thai", sans-serif; cursor: pointer; padding: 14px; }
+.dl-go:disabled { opacity: .6; cursor: wait; }
+.dl-err { color: #ffb3a5; font-size: 14px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #7a2e22; background: #2a1411; border-radius: 10px; }
+.dl-err:empty { display: none; }
+.dl-err a, .dl-small a { color: var(--amber); }
+.dl-small { font-size: 13px; color: var(--faint); margin: 14px 0 0; }
+.dl-small a { display: block; margin-top: 4px; }
+.dl-thanks .btn { margin: 6px 0 4px; }
+
+/* Thai has no capitals: no tracking for it */
+:lang(th) .field > span:first-child, :lang(th) .picker-label { letter-spacing: 0; text-transform: none; font-size: 14px; }
+
+/* ---------------------------------------------------------------- how it works */
+
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+@media (max-width: 760px) { .how-grid { grid-template-columns: minmax(0, 1fr); } }
+.how-grid > div { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.how-grid b { display: block; font-size: 19px; margin: 10px 0 6px; }
+.how-grid p { margin: 0; font-size: 15px; }
+.num {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--amber); color: var(--amber-ink); font-weight: 700;
+}
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ---------------------------------------------------------------- films */
+
+.tabs { display: flex; gap: 8px; overflow-x: auto; margin: 20px 0 18px; padding-bottom: 4px; }
+.tabs button {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+  font: 600 15px Barlow, "Noto Sans Thai", sans-serif; cursor: pointer;
+}
+.tabs button span { font-size: 12px; color: var(--faint); }
+.tabs button.on { border-color: var(--amber); color: var(--ink); }
+.films { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+@media (max-width: 480px) { .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.film {
+  display: block; text-align: left; padding: 0; border: 0; background: none; color: var(--ink);
+  cursor: zoom-in; font: inherit;
+}
+.film img {
+  width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; display: block;
+  background: var(--bg2); transition: transform .2s, filter .2s;
+}
+.film:hover img { transform: translateY(-2px); filter: brightness(1.08); }
+.film b { display: block; font-size: 15px; margin-top: 8px; line-height: 1.3; }
+.film span { font-size: 13px; color: var(--faint); }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: 56px 1fr 56px; align-items: center;
+  background: rgba(0, 0, 0, .92); padding: 16px;
+}
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; text-align: center; min-width: 0; }
+.lightbox img { max-width: 100%; max-height: 78vh; border-radius: 6px; }
+.lightbox figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; }
+.lightbox figcaption b { color: var(--ink); font-size: 18px; margin-right: 8px; }
+.lb-nav, .lb-x { border: 0; background: none; color: var(--ink); font-size: 40px; cursor: pointer; line-height: 1; }
+.lb-x { position: absolute; top: 12px; right: 16px; font-size: 34px; }
+.lb-nav:hover, .lb-x:hover { color: var(--amber); }
+@media (max-width: 600px) { .lightbox { grid-template-columns: 32px 1fr 32px; padding: 8px; } }
+body.noscroll { overflow: hidden; }
+
+/* ---------------------------------------------------------------- cameras */
+
+.cam-table-wrap { overflow-x: auto; margin: 22px 0 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.cam-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cam-table th { text-align: left; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.cam-table th, .cam-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cam-table tr:last-child td { border-bottom: 0; }
+.cam-table td:nth-child(2) { color: var(--muted); white-space: nowrap; }
+.cam-table .note { color: var(--muted); font-size: 14px; min-width: 260px; }
+.cam-table .note a { color: var(--amber); }
+.cam-table code { font-size: 12px; color: var(--ink); }
+.st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.st i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px Barlow, sans-serif; }
+.st.working, .st.nodark { color: #8fd18a; } .st.working i, .st.nodark i { background: #8fd18a; color: #0d1a0c; }
+.st.issues { color: var(--amber); } .st.issues i { background: var(--amber); color: var(--amber-ink); }
+.st.testing { color: #8db8ff; } .st.testing i { background: #8db8ff; color: #0b1526; }
+@media (max-width: 640px) { .cam-table .note { display: none; } .cam-table th:last-child { display: none; } }
+.later { font-size: 14px; color: var(--faint); }
+.later b { color: var(--muted); }
+
+/* ---------------------------------------------------------------- Darkrooms */
+
+.dr-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .dr-head { grid-template-columns: minmax(0, 1fr); } }
+.os-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--amber); background: transparent; }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+@media (max-width: 900px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shots figure { margin: 0; }
+.shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; display: block; border: 1px solid var(--line); }
+.shots figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* ---------------------------------------------------------------- install, FAQ, footer */
+
+.get { text-align: left; }
+.install { max-width: 720px; padding-left: 22px; margin: 18px 0 24px; color: var(--muted); }
+.install li { margin-bottom: 10px; padding-left: 4px; }
+.install li::marker { color: var(--amber); font-weight: 700; }
+.faq details { border-bottom: 1px solid var(--line); max-width: 860px; }
+.faq summary {
+  cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 17px; list-style: none;
+  display: flex; justify-content: space-between; gap: 16px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--amber); font-size: 22px; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0 0 18px; }
+
+footer { display: block; }
+.foot-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 24px; max-width: 1360px; margin: 0 auto; }
+@media (max-width: 640px) { .foot-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .foot-cols > div:first-child { grid-column: 1 / -1; } }
+.foot-cols b { display: block; color: var(--ink); margin-bottom: 8px; font-size: 14px; }
+.foot-cols a:not(.brand) { display: block; text-decoration: none; color: var(--muted); padding: 3px 0; }
+.foot-cols a:hover { color: var(--ink); }
+.foot-cols p { font-size: 14px; margin-top: 8px; }
+.foot-small { max-width: 1360px; margin: 24px auto 0; font-size: 13px; }
+
+/* ---------------------------------------------------------------- touch: bigger targets */
+
+@media (pointer: coarse) {
+  .ctl:not(.shutter)::before { content: ""; position: absolute; inset: -35%; }
+}
+
+/* ---------------------------------------------------------------- the other cameras (js/bodies.js) */
+
+/* Rebels: cross keys round SET, no dial to turn */
+.dial.cross::before {
+  content: ""; position: absolute; inset: 4%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #3a3836, #232120 70%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .14), 0 1px 3px rgba(0, 0, 0, .6);
+}
+.dial.cross .ctl.dpad::after { width: 0; height: 0; aspect-ratio: auto; border-radius: 0; background: none; opacity: .8;
+  border: 5px solid transparent; }
+.dial.cross .ctl.dpad.up::after { border-bottom: 7px solid #b9b3aa; translate: -50% -80%; }
+.dial.cross .ctl.dpad.down::after { border-top: 7px solid #b9b3aa; translate: -50% -20%; }
+.dial.cross .ctl.dpad.left::after { border-right: 7px solid #b9b3aa; translate: -80% -50%; }
+.dial.cross .ctl.dpad.right::after { border-left: 7px solid #b9b3aa; translate: -20% -50%; }
+.dial.cross .ctl.dpad:hover::after { background: none; }
+.dial.cross .ctl.set { --d: 44; }
+
+/* the multi-controller of the 5D Mark II and III and the 50D */
+.dial.stick::before {
+  content: ""; position: absolute; inset: 18%; border-radius: 50%;
+  background: repeating-radial-gradient(circle, #4a4744 0 2px, #2a2826 2px 4px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .7), inset 0 1px 1px rgba(255, 255, 255, .2);
+}
+.dial.stick .ctl.dpad { --d: 34; }
+.dial.stick .ctl.dpad::after { width: 14%; opacity: .5; }
+.dial.stick .ctl.set { --d: 40; background: transparent; box-shadow: none; }
+
+/* the main dial on top, by the shutter button: either half turns it a click */
+.topdial {
+  position: absolute; aspect-ratio: 3.4; translate: -50% -50%; display: flex; border-radius: 8px; overflow: hidden;
+  background: repeating-linear-gradient(90deg, #4c4946 0 3px, #2a2826 3px 7px);
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, .15), 0 2px 3px rgba(0, 0, 0, .6);
+}
+.topdial .ctl { position: static; translate: none; flex: 1; width: auto; height: 100%; aspect-ratio: auto;
+  border-radius: 0; background: transparent; box-shadow: none; }
+.topdial .ctl:hover { background: rgba(236, 168, 52, .18); }
+
+/* a DSLR's screen: black, the top plate or the film OS on it, LiveView only with LV on */
+.cam.dslr:not(.lv-on) .screen canvas.lv { visibility: hidden; }
+.screen.flip-2 { transform: rotate(180deg); }
+.screen.flip-3 { transform: scaleX(-1); }
+.lvbtn { font: 700 12px Barlow, sans-serif; width: auto; padding: 0 12px; border-radius: 999px; }
+.cam.lv-on ~ .cam-under .lvbtn { border-color: var(--red); color: #ffb3a5; }
+
+/* a photo of the camera's back: the buttons are the photo's own, the page's sit over them
+   unseen, and light up as they are pointed at or pressed */
+.cam.photo .ctl:not(.shutter):not(.dpad):not(.set),
+.cam.photo .dial.ring .ctl.set, .cam.photo .dial.cross .ctl.set, .cam.photo .dial.stick .ctl.set {
+  background: transparent; box-shadow: none; color: transparent;
+}
+.cam.photo .ctl:not(.shutter):not(.dpad):not(.set):hover, .cam.photo .ctl:not(.shutter):not(.dpad):not(.set):focus-visible,
+.cam.photo .dial .ctl.set.set:hover, .cam.photo .dial .ctl.set.set:focus-visible {
+  filter: none; box-shadow: 0 0 0 2px rgba(236, 168, 52, .75), 0 0 14px rgba(236, 168, 52, .35);
+}
+.cam.photo .ctl:not(.shutter):not(.dpad):not(.set):active, .cam.photo .ctl.down:not(.shutter):not(.dpad):not(.set),
+.cam.photo .dial .ctl.set.set:active, .cam.photo .dial .ctl.set.set.down {
+  transform: none; filter: none; background: rgba(236, 168, 52, .28);
+}
+.cam.photo .ctl.dpad:hover { box-shadow: none; }
+.cam.photo .ctl.dpad::after { opacity: 0; }
+.cam.photo .ctl.dpad:hover::after { opacity: .9; }
+.cam.photo .dial.cross::before, .cam.photo .dial.stick::before { display: none; }
+.cam.photo .dial-ring { background: transparent; box-shadow: none; }
+.cam.photo .dial.ring .ctl.set { --d: 34; }
+.cam.photo .ctl.power { background: transparent; }
+.cam.photo .ctl.lv::after { opacity: 0; }
+.cam.photo.lv-on .ctl.lv::after { opacity: .9; inset: 40%; }
+.cam.photo .ctl.pill { aspect-ratio: 1.6; border-radius: 18px; }
+/* the EOS M's trash is printed on its dial's lower edge: there it opens Home, over the dial */
+.cam.photo .ctl.home { z-index: 2; }
+
+/* the screen's glass: a faint sheen over whatever is on it */
+.screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .02) 32%, transparent 33%, transparent 100%);
+}
+
+/* ---------------------------------------------------------------- install.html */
+
+.get-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.ig { max-width: 880px; margin: 0 auto; padding: 36px 16px 64px; }
+.ig-head h1 { font-size: clamp(36px, 5vw, 56px); }
+.ig-head .lede { color: var(--muted); }
+.ig-status { font-size: 15px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); }
+.ig-status:empty { display: none; }
+.ig-status.working { border-color: #2f5a2c; color: #b7e3b3; }
+.ig-status.issues { border-color: #6b4c14; color: #f3cf8c; }
+.ig-status.testing { border-color: #2c4470; color: #b9d0ff; }
+.ig-need { margin: 28px 0 8px; }
+.ig-need h2, .ig-help h2 { font-size: 28px; }
+.need { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 600px) { .need { grid-template-columns: minmax(0, 1fr); } }
+.need li { display: flex; gap: 12px; align-items: flex-start; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--muted); }
+.need li b { font-size: 20px; line-height: 1.2; }
+.need li span b { font-size: inherit; color: var(--ink); }
+.ig-steps { list-style: none; counter-reset: ig; padding: 0; margin: 32px 0; }
+.ig-steps > li {
+  counter-increment: ig; position: relative; padding: 0 0 34px 64px; margin: 0;
+  border-left: 2px solid var(--line); margin-left: 22px; padding-left: 42px;
+}
+.ig-steps > li:last-child { border-left-color: transparent; }
+.ig-steps > li::before {
+  content: counter(ig); position: absolute; left: -23px; top: -4px; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--amber); color: var(--amber-ink); font: 700 20px Barlow, sans-serif;
+}
+.ig-steps h3 { font-size: 22px; margin: 4px 0 8px; }
+.ig-steps p { margin: 0 0 12px; }
+.path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px; }
+.path span {
+  font: 700 14px Barlow, "Noto Sans Thai", sans-serif; padding: 7px 12px; border-radius: 8px;
+  background: #1f1d1b; border: 1px solid #3a3734; color: var(--ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .4);
+}
+.path i { font-style: normal; color: var(--amber); }
+.need-fw { display: inline-flex; align-items: baseline; gap: 10px; margin: 2px 0 12px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--amber); }
+.need-fw b { font: 700 30px "Barlow Condensed", sans-serif; color: var(--amber); }
+.tip { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; }
+.trees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 14px; }
+@media (max-width: 600px) { .trees { grid-template-columns: minmax(0, 1fr); } }
+.tree { border-radius: 12px; padding: 14px; border: 1px solid; }
+.tree b { display: block; margin-bottom: 8px; font-size: 15px; }
+.tree code { font-size: 14px; line-height: 1.8; color: var(--ink); }
+.tree.ok { border-color: #2f5a2c; background: #121a11; } .tree.ok b { color: #9fdc9a; }
+.tree.bad { border-color: #6b2a20; background: #1c1110; } .tree.bad b { color: #ff9c8a; }
+#ig-dl code { font-size: 13px; opacity: .8; margin-left: 6px; }
+.ig-help { margin-top: 12px; }
+/* long camera names never push the page wider than the phone */
+.picker { max-width: 100%; }
+.picker .select { min-width: 0; max-width: 100%; }
+.select select { max-width: 100%; text-overflow: ellipsis; }

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Film · Your Canon, shot like film</title>
+<meta name="description" content="A film camera's interface for Canon cameras that run Magic Lantern. Load a roll from 68 film stocks, shoot without looking, then develop. Try it here, on a camera in your browser.">
+<meta property="og:title" content="M-Film · Your Canon, shot like film">
+<meta property="og:description" content="Try the film camera in your browser: load a roll, shoot it, develop it.">
+<meta property="og:image" content="https://hngseries.github.io/mfilm-canon-film-simulation/img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@mfilm_official">
+<link rel="icon" href="img/mfilm.png">
+<link rel="preload" href="fos/mfilm.wasm" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/download.js"></script>
+<script type="module" src="js/sections.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#"><img src="img/mfilm.png" alt="" width="28" height="28"> M·FILM</a>
+  <nav>
+    <a href="#films" data-i18n="nav.films">Films</a>
+    <a href="#cameras" data-i18n="nav.cameras">Cameras</a>
+    <a href="install.html" data-i18n="nav.install">Install</a>
+    <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    <a href="#darkrooms">Darkrooms</a>
+    <button class="lang" type="button" aria-label="ภาษาไทย / English">TH</button>
+    <a class="btn small" href="#download" data-download data-i18n="nav.download">Download</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-text">
+    <h1 data-i18n="hero.title">Your Canon,<br>shot like film.</h1>
+    <p class="lede" data-i18n="hero.lede">This is M-Film running on an EOS M, in your browser: the same menus, drawn by the same code as on the camera. Load a roll, shoot it, then develop it.</p>
+  </div>
+
+  <div class="stage">
+    <label class="picker">
+      <span class="picker-label" data-i18n="picker.label">Camera</span>
+      <span class="select">
+        <select id="model" aria-label="Camera"></select>
+      </span>
+    </label>
+
+    <!-- The camera from the back: its body drawn (img/eosm-back.svg, or js/bodies.js),
+         each control a button placed over it in % of the body. -->
+    <div class="cam" id="cam" data-model="eosm">
+      <img class="body" alt="" draggable="false">
+
+      <div class="screen" aria-label="The camera's screen">
+        <canvas class="lv" width="720" height="480"></canvas>
+        <canvas class="fos" width="720" height="480"></canvas>
+        <div class="blackout"></div>
+        <div class="loading"><span data-i18n="cam.loading">Loading the film OS…</span></div>
+      </div>
+      <!-- the controls: js/bodies.js puts them where this camera has them -->
+    </div>
+
+    <div class="cam-under">
+      <div class="status" aria-live="polite"><span class="dot"></span><span class="status-text" data-i18n="st.boot">Starting…</span></div>
+      <div class="wheel-hint">
+        <button class="mini" data-key="WHEEL_L" aria-label="Turn the dial left">⟲</button>
+        <button class="mini lvbtn" data-ctl="lv" hidden>LV</button>
+        <span data-i18n="cam.dial">dial</span>
+        <button class="mini" data-key="WHEEL_R" aria-label="Turn the dial right">⟳</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="guide">
+    <ol class="steps">
+      <li data-step="load"><b data-i18n="g.load.t">Load a roll</b><span data-i18n="g.load.d">Turn the dial (or ← →) along the shelf, SET to load. 12 frames is quickest.</span></li>
+      <li data-step="shoot"><b data-i18n="g.shoot.t">Shoot the roll</b><span data-i18n="g.shoot.d">Press the shutter on top (or Space). No picture comes up: that's the point.</span></li>
+      <li data-step="develop"><b data-i18n="g.develop.t">Develop it</b><span data-i18n="g.develop.d">When the roll is finished the camera asks. Develop it, and watch the darkroom work.</span></li>
+      <li data-step="prints"><b data-i18n="g.prints.t">See the prints</b><span data-i18n="g.prints.d">PLAY shows the contact sheet and every print.</span></li>
+    </ol>
+    <details class="keys">
+      <summary data-i18n="g.keys">Keyboard</summary>
+      <dl>
+        <dt>Space</dt><dd data-i18n="k.shutter">shutter (hold: half-press)</dd>
+        <dt>← → ↑ ↓</dt><dd data-i18n="k.dial">dial presses</dd>
+        <dt>[ ]</dt><dd data-i18n="k.wheel">turn the dial</dd>
+        <dt>Enter</dt><dd>SET</dd>
+        <dt>M · I · P</dt><dd>MENU · INFO · PLAY</dd>
+        <dt>⌫</dt><dd data-i18n="k.home">delete: M-Film home</dd>
+      </dl>
+    </details>
+    <a class="btn" href="#download" data-download data-i18n="cta.free">Download for your Canon</a>
+  </aside>
+</section>
+
+<section class="band how">
+  <h2 data-i18n="how.t">A film camera, inside your camera</h2>
+  <div class="how-grid">
+    <div><span class="num">1</span><b data-i18n="how.1.t">Load a roll</b><p data-i18n="how.1.d">A shelf of 68 canisters. Pick a film and 36, 24 or 12 frames; the camera sets itself up for it.</p></div>
+    <div><span class="num">2</span><b data-i18n="how.2.t">Shoot blind</b><p data-i18n="how.2.d">No picture after each shot and no going back through them: an SLR's viewfinder, a meter needle and a frame counter.</p></div>
+    <div><span class="num">3</span><b data-i18n="how.3.t">Develop the roll</b><p data-i18n="how.3.d">In the camera's own darkroom, or on your computer with Darkrooms. Then see what you got.</p></div>
+  </div>
+</section>
+
+<section id="films" class="band">
+  <h2 data-i18n="films.t">68 films, on four shelves</h2>
+  <p data-i18n="films.d">The same RAW from an EOS M, developed with every film. Each has its own colour, grain, halation and softness.</p>
+  <p class="muted" id="films-state"></p>
+  <div class="tabs" role="tablist" id="shelves"></div>
+  <div class="films" id="films-grid"><p class="muted" data-i18n="films.loading">Loading the films…</p></div>
+  <p class="muted" data-i18n="films.credit">The colour of 59 of these films is a table by <a href="https://patdavid.net">Pat David</a>, shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: a look made by eye, not a measurement of the film.</p>
+</section>
+
+<section id="cameras" class="band">
+  <h2 data-i18n="cams.t">For Canon cameras that run Magic Lantern</h2>
+  <p data-i18n="cams.d">Every camera on which Magic Lantern itself is mature (DIGIC 4 and 5). Testers have tried most of them: here is how far each one got.</p>
+  <div class="cam-table-wrap">
+    <table class="cam-table">
+      <thead><tr><th data-i18n="ct.camera">Camera</th><th data-i18n="ct.fw">Canon firmware</th><th data-i18n="ct.status">Status</th><th data-i18n="ct.notes">Notes</th></tr></thead>
+      <tbody id="cam-rows"></tbody>
+    </table>
+  </div>
+  <p class="later" id="cam-later"></p>
+  <p class="muted"><span data-i18n="cams.help">Have one that needs a tester? It takes about 20 minutes, and you can always go back:</span>
+    <a class="link" href="https://github.com/HNGSeries/mfilm-canon-film-simulation/blob/main/TESTING.md">TESTING.md →</a></p>
+</section>
+
+<section id="darkrooms" class="band dr">
+  <div class="dr-head">
+    <div>
+      <h2 data-i18n="dr.t">Develop on your computer: Darkrooms</h2>
+      <p data-i18n="dr.d">The camera develops its rolls by itself, slowly. Darkrooms does it on your computer, fast: plug the camera in (or put its card in a reader) and every roll is there, developed at full resolution.</p>
+      <div class="os-links" id="dr-links">
+        <a class="btn" data-os="windows" href="https://github.com/HNGSeries/Darkrooms-app/releases/latest">Windows</a>
+        <a class="btn ghost" data-os="apple-silicon" href="https://github.com/HNGSeries/Darkrooms-app/releases/latest">Mac · Apple silicon</a>
+        <a class="btn ghost" data-os="intel" href="https://github.com/HNGSeries/Darkrooms-app/releases/latest">Mac · Intel</a>
+      </div>
+      <p class="muted small" id="dr-version" data-i18n="dr.unsigned">Not signed with Microsoft or Apple yet: the first time, Windows says More info → Run anyway; a Mac, Privacy &amp; Security → Open Anyway.</p>
+    </div>
+    <div class="prices">
+      <div class="price"><b data-i18n="p.free">Free</b><span data-i18n="p.free.d">one roll a day, up to 36 frames, with a Google account</span></div>
+      <div class="price"><b>US$2.99</b><span data-i18n="p.month">a month: as many rolls as you like</span></div>
+      <div class="price best"><b>US$14.99</b><span data-i18n="p.once">once, for good</span></div>
+    </div>
+  </div>
+  <div class="shots">
+    <figure><img src="fos/app/app-rolls.jpg" alt="" loading="lazy"><figcaption data-i18n="dr.s1">Your rolls, each with its canister and a strip of its frames.</figcaption></figure>
+    <figure><img src="fos/app/app-darkroom.jpg" alt="" loading="lazy"><figcaption data-i18n="dr.s2">The lights go red. Prints come out of the developer and hang on the line.</figcaption></figure>
+    <figure><img src="fos/app/app-lights-on.jpg" alt="" loading="lazy"><figcaption data-i18n="dr.s3">Lights on: every roll gets a contact sheet and its own folder.</figcaption></figure>
+    <figure><img src="fos/app/app-develop.jpg" alt="" loading="lazy"><figcaption data-i18n="dr.s4">Every pixel of the RAW, EXIF kept, optional date stamp.</figcaption></figure>
+  </div>
+</section>
+
+<section id="download" class="band get">
+  <h2 data-i18n="get.t">Put it on your camera</h2>
+  <ol class="install">
+    <li data-i18n="in.1">Check the camera's Canon firmware (MENU → last settings tab → Firmware ver.): it must be the one in the table.</li>
+    <li data-i18n="in.2">Unzip the files for your camera onto an SD card, put it in, and run Firmware ver. → update once. From then on M-Film starts with the camera.</li>
+    <li data-i18n="in.3">In Canon's menu set Image quality to RAW and Image review to Off: the darkroom develops RAWs.</li>
+  </ol>
+  <div class="get-btns">
+    <a class="btn" href="#download" data-download data-i18n="get.btn">Download: pay what you want</a>
+    <a class="btn ghost" href="install.html" data-i18n="get.guide">Step-by-step guide, with pictures →</a>
+  </div>
+</section>
+
+<section id="faq" class="band faq">
+  <h2 data-i18n="faq.t">Questions</h2>
+  <details><summary data-i18n="faq.1.q">Can it break my camera?</summary><p data-i18n="faq.1.a">Magic Lantern runs from the card and changes nothing permanent in the camera. The worst that usually happens is that the camera doesn't start with the card in: take the battery and the card out, and it starts normally again. Still, it is software on your camera at your own risk: keep a charged battery, and don't try it in the middle of a shoot.</p></details>
+  <details><summary data-i18n="faq.2.q">How do I go back to Canon's camera?</summary><p data-i18n="faq.2.a">Format the card in the camera. To stop the camera looking for Magic Lantern at all, run ML-SETUP.FIR again from Firmware ver. and remove the boot flag.</p></details>
+  <details><summary data-i18n="faq.3.q">Is it really free?</summary><p data-i18n="faq.3.a">The camera side is free and open source (GPL-2.0), and its darkroom is free and unlimited. You can pay what you want for the download, $0 included. Darkrooms, the desktop program, is free for a roll a day.</p></details>
+  <details><summary data-i18n="faq.4.q">Can I shoot JPEG?</summary><p data-i18n="faq.4.a">Set Image quality to RAW (RAW+JPEG works too). The films are applied when the roll is developed, from the RAW: a frame shot as JPEG can't be developed.</p></details>
+  <details><summary data-i18n="faq.5.q">How do I update to a new version?</summary><p data-i18n="faq.5.a">Finish and develop the roll, copy your photos off, format the card in the camera, unzip the new version onto it and run Firmware ver. → update again. Don't unzip a new version over the old one.</p></details>
+  <details><summary data-i18n="faq.6.q">My camera isn't in the list.</summary><p data-i18n="faq.6.a">M-Film needs Magic Lantern, which is mature on DIGIC 4 and 5 cameras. On newer ones (200D, 80D, M50, the R series) Magic Lantern itself is still experimental.</p></details>
+</section>
+</main>
+
+<dialog class="dl" id="dl" aria-labelledby="dl-title">
+  <form method="dialog" class="dl-in">
+    <button class="dl-x" value="close" aria-label="Close">×</button>
+
+    <div class="dl-ask">
+      <h2 id="dl-title" data-i18n="dl.t">Download M-Film</h2>
+      <label class="field">
+        <span data-i18n="dl.camera">Your camera</span>
+        <span class="select wide"><select id="dl-camera"></select></span>
+      </label>
+      <p class="dl-note" id="dl-camera-note"></p>
+
+      <div class="field">
+        <span data-i18n="dl.price">Name your price</span>
+        <div class="price-pick">
+          <span class="cur">$</span>
+          <input id="dl-amount" type="number" inputmode="numeric" min="0" max="99" step="1" value="5" aria-label="Amount in US dollars">
+          <span class="cur-tail">USD</span>
+        </div>
+        <input id="dl-range" type="range" min="0" max="99" step="1" value="5" aria-label="Amount in US dollars">
+        <div class="presets">
+          <button type="button" data-amount="0">$0</button>
+          <button type="button" data-amount="3">$3</button>
+          <button type="button" data-amount="5" class="on">$5</button>
+          <button type="button" data-amount="10">$10</button>
+          <button type="button" data-amount="25">$25</button>
+        </div>
+        <p class="dl-note" data-i18n="dl.free">$0 is fine: M-Film is free and open source. Whatever you give keeps it going.</p>
+      </div>
+
+      <button type="button" class="btn dl-go" id="dl-go">Pay $5 and download</button>
+      <p class="dl-err" id="dl-err" role="alert"></p>
+      <p class="dl-small"><span data-i18n="dl.secure">Payment by Stripe. The download starts when you come back.</span>
+        <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation/releases/latest" data-i18n="dl.all">All files and release notes</a></p>
+    </div>
+
+    <div class="dl-thanks" hidden>
+      <h2 data-i18n="dl.thanks.t">Thank you!</h2>
+      <p data-i18n="dl.thanks.d">Your download has started. If it hasn't, use the button.</p>
+      <a class="btn" id="dl-again" href="#" data-i18n="dl.again">Download again</a>
+      <p class="dl-small" data-i18n="dl.next">Unzip it onto the card and turn the camera on. The README in the zip has the rest.</p>
+    </div>
+  </form>
+</dialog>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-x" aria-label="Close">×</button>
+  <button class="lb-nav prev" aria-label="Previous film">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-nav next" aria-label="Next film">›</button>
+</div>
+
+<footer>
+  <div class="foot-cols">
+    <div><a class="brand" href="#"><img src="img/mfilm.png" alt="" width="24" height="24"> M·FILM</a>
+      <p data-i18n="foot.tag">Your Canon, shot like film.</p></div>
+    <div><b data-i18n="foot.project">Project</b>
+      <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation">GitHub</a>
+      <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation/releases" data-i18n="foot.releases">Releases</a>
+      <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation/blob/main/TESTING.md" data-i18n="foot.test">Test a camera</a>
+      <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation/issues/new/choose" data-i18n="foot.issue">Report a problem</a></div>
+    <div><b data-i18n="foot.more">More</b>
+      <a href="https://github.com/HNGSeries/mfilm-canon-film-simulation/blob/main/docs/MANUAL.th.md" data-i18n="foot.manual">Manual (Thai)</a>
+      <a href="https://darkrooms-licence.suphalapruksasathit.workers.dev/privacy" data-i18n="foot.privacy">Darkrooms privacy</a>
+      <a href="https://buy.stripe.com/7sY14p8d93QE5Ny5M58so02" data-i18n="foot.coffee">Buy the developer a coffee</a></div>
+    <div><b data-i18n="foot.follow">Follow</b>
+      <a href="https://www.instagram.com/mfilm.official/">Instagram</a>
+      <a href="https://www.threads.com/@mfilm.official">Threads</a>
+      <a href="https://x.com/mfilm_official">X</a></div>
+  </div>
+  <p class="foot-small"><span>M-Film by HNGSeries · GPL-2.0</span> · <span data-i18n="foot.ml">Built on <a href="https://www.magiclantern.fm/">Magic Lantern</a>. Not affiliated with Canon.</span></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# home -> Settings -> Advanced -> Screen colour, a little warmer, then back
+roll 2 8 36
+open home
+800 info
+1700 down
+1900 down
+2100 down
+2300 down
+2500 down
+2700 down
+3000 set
+3800 down
+4000 down
+4200 down
+4400 down
+4600 down
+4800 down
+4950 down
+5100 set
+6000 down
+6300 down
+6600 right
+6900 right
+7800 end

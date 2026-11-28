@@ -1,0 +1,6 @@
+# the darkroom: a developed roll missing JPEGs is waiting again; develop all
+noroll
+open darkroom
+1500 info
+2400 set
+40000 end

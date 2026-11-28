@@ -1,0 +1,7 @@
+# home -> the roll (the first row): the counter turns from S to 14; finish it? not now
+roll 1 14 36
+open home
+1000 set
+2600 set
+3600 menu
+4600 end

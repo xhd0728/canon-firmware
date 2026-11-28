@@ -1,0 +1,19 @@
+# after developing (darkroom scene): PLAY opens the newest prints; into a frame, and into the print
+open prints
+1400 right
+1700 right
+2000 down
+2600 set
+3600 right
+4600 info
+5400 wr
+6400 right
+7000 down
+7800 wl
+8600 right
+9600 wr
+10400 set
+11200 menu
+12200 wr
+13400 menu
+14400 end

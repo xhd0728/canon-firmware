@@ -1,0 +1,14 @@
+# Settings: About (who made it), and under it Support: the donation codes
+roll 1 14 36
+open home
+500 info
+1300 down
+1450 down
+1600 down
+1750 down
+1900 down
+2050 down
+2200 down
+2350 down
+3600 down
+4800 end

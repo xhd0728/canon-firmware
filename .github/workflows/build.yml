@@ -1,5 +1,5 @@
-name: Build EOS 60D
-run-name: EOS 60D ${{ inputs.language }} · ${{ inputs.publish && inputs.tag || 'artifacts only' }}
+name: Build Magic Lantern for EOS 60D
+run-name: Magic Lantern EOS 60D ${{ inputs.language }} · ${{ inputs.publish && inputs.tag || 'artifacts only' }}
 
 on:
   workflow_dispatch:
@@ -60,28 +60,30 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install build prerequisites
+        working-directory: magic_lantern_cn
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y build-essential zip
           python3 scripts/setup.py
       - name: Compile and validate EOS 60D
+        working-directory: magic_lantern_cn
         run: python3 scripts/build.py --language '${{ matrix.language }}'
       - name: Upload build products
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: eos60d-111-${{ matrix.language }}
           path: |
-            dist/${{ matrix.language }}/*.zip
-            dist/${{ matrix.language }}/*.tar.gz
-            dist/${{ matrix.language }}/*.json
-            dist/${{ matrix.language }}/SHA256SUMS-*.txt
+            magic_lantern_cn/dist/${{ matrix.language }}/*.zip
+            magic_lantern_cn/dist/${{ matrix.language }}/*.tar.gz
+            magic_lantern_cn/dist/${{ matrix.language }}/*.json
+            magic_lantern_cn/dist/${{ matrix.language }}/SHA256SUMS-*.txt
           if-no-files-found: error
       - name: Upload failure log
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: build-log-${{ matrix.language }}
-          path: dist/${{ matrix.language }}/build.log
+          path: magic_lantern_cn/dist/${{ matrix.language }}/build.log
           if-no-files-found: ignore
 
   release:
@@ -108,7 +110,7 @@ jobs:
           sha256sum -c SHA256SUMS-en.txt
           sha256sum -c SHA256SUMS-zh.txt
           cat SHA256SUMS-en.txt SHA256SUMS-zh.txt > SHA256SUMS.txt
-          python3 ../scripts/release_notes.py > ../release-notes.md
+          python3 ../magic_lantern_cn/scripts/release_notes.py > ../release-notes.md
           gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "EOS 60D — $RELEASE_TAG (English + Chinese)" \
